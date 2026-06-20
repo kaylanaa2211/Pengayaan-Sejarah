@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;background:#2c1a0e;color:#f5e6d3;min-height:100vh}
+:root{--brown-dark:#2c1a0e;--brown-mid:#5c3317;--brown-light:#8b5e3c;--brown-pale:#c4956a;--cream:#f5e6d3;--cream-dark:#d4b896;--gold:#d4a017;--gold-light:#f0c040;--red-accent:#8b1a1a;--green-accent:#2d5a27;--blue-accent:#1a4d7a}
+.app{max-width:900px;margin:0 auto;padding:16px}
+.header{text-align:center;padding:20px 0 8px;border-bottom:2px solid var(--brown-light);margin-bottom:20px}
+.header h1{font-size:24px;font-weight:700;color:var(--gold-light);letter-spacing:1px;text-shadow:0 2px 4px rgba(0,0,0,0.5)}
+.header p{font-size:13px;color:var(--cream-dark);margin-top:6px}
+.header .byline{font-size:11px;color:var(--brown-pale);margin-top:8px;font-style:italic;letter-spacing:.5px}
+.nav-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;justify-content:center}
+.tab-btn{padding:9px 12px;border:2px solid var(--brown-light);background:var(--brown-mid);color:var(--cream-dark);border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;transition:all .2s}
+.tab-btn:hover{background:var(--brown-light);color:var(--cream)}
+.tab-btn.active{background:var(--gold);color:var(--brown-dark);border-color:var(--gold-light)}
+.screen{display:none}.screen.active{display:block}
+
+/* ---- HERO BANNER WITH HISTORICAL BG ---- */
+.hero-banner{
+  position:relative;
+  border:2px solid var(--brown-light);
+  border-radius:16px;
+  overflow:hidden;
+  margin-bottom:20px;
+}
+.hero-bg{
+  position:absolute;
+  inset:0;
+  background-image:url('https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Indonesian_declaration_of_independence_17_August_1945.jpg/800px-Indonesian_declaration_of_independence_17_August_1945.jpg');
+  background-size:cover;
+  background-position:center top;
+  filter:grayscale(100%) contrast(0.85) brightness(0.5);
+  /* Fade from visible at top to transparent at bottom */
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0) 100%);
+}
+.hero-bg-overlay{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg,rgba(44,26,14,0.15),rgba(92,51,23,0.4) 60%,rgba(44,26,14,0.85) 100%);
+}
+.hero-content{
+  position:relative;
+  z-index:2;
+  padding:40px 28px 28px;
+  text-align:center;
+}
+.hero-content h2{font-size:22px;color:var(--gold-light);margin-bottom:8px;text-shadow:0 2px 8px rgba(0,0,0,0.8)}
+.hero-content p{color:var(--cream-dark);font-size:14px;line-height:1.7;text-shadow:0 1px 4px rgba(0,0,0,0.7)}
+.hero-date-badge{display:inline-block;margin-bottom:12px;padding:4px 16px;background:rgba(212,160,23,0.25);border:1px solid var(--gold);border-radius:20px;font-size:12px;font-weight:700;color:var(--gold-light);letter-spacing:1px;text-transform:uppercase}
+
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.game-card{background:var(--brown-mid);border:2px solid var(--brown-light);border-radius:14px;padding:20px 16px;cursor:pointer;transition:all .2s;text-align:center}
+.game-card:hover{background:var(--brown-light);border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,0.4)}
+.game-card .card-icon{font-size:28px;margin-bottom:10px;color:var(--gold-light)}
+.game-card h3{font-size:15px;font-weight:700;color:var(--gold-light);margin-bottom:6px}
+.game-card p{font-size:12px;color:var(--cream-dark);line-height:1.5}
+.game-card .badge{display:inline-block;margin-top:8px;padding:3px 10px;background:var(--gold);color:var(--brown-dark);border-radius:20px;font-size:11px;font-weight:700}
+
+.quiz-wrap{background:var(--brown-mid);border:2px solid var(--brown-light);border-radius:16px;overflow:hidden}
+.quiz-top{background:#3d200f;padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+.quiz-title{font-size:16px;font-weight:700;color:var(--gold-light)}
+.score-pill{background:var(--gold);color:var(--brown-dark);padding:4px 14px;border-radius:20px;font-size:13px;font-weight:700}
+.quiz-progress{height:6px;background:rgba(255,255,255,0.1);width:100%}
+.quiz-progress-fill{height:100%;background:var(--gold);transition:width .4s}
+.quiz-body{padding:24px}
+.q-num{font-size:12px;color:var(--cream-dark);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:1px}
+.q-text{font-size:17px;font-weight:600;color:var(--cream);margin-bottom:20px;line-height:1.6}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.opt-btn{padding:12px 14px;background:#3d200f;border:2px solid var(--brown-light);border-radius:10px;color:var(--cream);cursor:pointer;font-size:14px;font-weight:500;transition:all .2s;text-align:left;line-height:1.4}
+.opt-btn:hover:not(:disabled){background:var(--brown-light);border-color:var(--gold)}
+.opt-btn.correct{background:var(--green-accent);border-color:#5a9e52;color:#d4ffd0}
+.opt-btn.wrong{background:var(--red-accent);border-color:#c44;color:#ffd0d0}
+.opt-btn:disabled{cursor:not-allowed}
+.explanation{background:#3d200f;border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:14px 16px;margin-bottom:14px;font-size:13px;color:var(--cream-dark);line-height:1.7;display:none}
+.explanation.show{display:block}
+.explanation strong{color:var(--gold-light)}
+.next-btn{width:100%;padding:12px;background:var(--gold);color:var(--brown-dark);border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;display:none;transition:all .2s}
+.next-btn:hover{background:var(--gold-light)}
+.next-btn.show{display:block}
+
+.result-wrap{text-align:center;padding:40px 20px;background:var(--brown-mid);border:2px solid var(--brown-light);border-radius:16px}
+.result-trophy{font-size:60px;margin-bottom:16px}
+.result-wrap h2{font-size:26px;color:var(--gold-light);margin-bottom:8px}
+.result-score{font-size:48px;font-weight:700;color:var(--gold);margin-bottom:8px}
+.result-msg{color:var(--cream-dark);font-size:15px;line-height:1.6;max-width:420px;margin:0 auto 16px}
+.result-rank{font-size:14px;color:var(--gold-light);margin-bottom:20px;font-weight:600}
+.retry-btn{padding:12px 32px;background:var(--gold);color:var(--brown-dark);border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-right:10px;margin-bottom:8px}
+.home-btn{padding:12px 32px;background:transparent;color:var(--cream);border:2px solid var(--brown-light);border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:8px}
+
+/* ---- TOKOH ---- */
+.tokoh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.tokoh-card{background:var(--brown-mid);border:2px solid var(--brown-light);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .2s}
+.tokoh-card:hover{border-color:var(--gold);transform:translateY(-3px)}
+.tokoh-img-wrap{background:#3d200f;height:160px;display:flex;align-items:center;justify-content:center;border-bottom:2px solid var(--brown-light);overflow:hidden}
+.tokoh-img-wrap img{width:100%;height:100%;object-fit:cover;object-position:top center;filter:sepia(20%) brightness(0.95)}
+.tokoh-img-wrap .img-fallback{font-size:14px;color:var(--cream-dark);text-align:center;padding:8px}
+.tokoh-info{padding:14px}
+.tokoh-info h3{font-size:15px;font-weight:700;color:var(--gold-light);margin-bottom:4px}
+.tokoh-info p{font-size:12px;color:var(--cream-dark);line-height:1.5}
+.tokoh-detail{background:var(--brown-mid);border:2px solid var(--gold);border-radius:16px;padding:24px;display:none}
+.tokoh-detail.show{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.tokoh-detail-header{display:flex;gap:20px;align-items:flex-start;margin-bottom:16px}
+.tokoh-detail-img{width:120px;height:150px;object-fit:cover;object-position:top center;border-radius:10px;border:2px solid var(--gold);flex-shrink:0;filter:sepia(20%) brightness(0.95)}
+.tokoh-detail-img-fallback{width:120px;height:150px;background:#3d200f;border-radius:10px;border:2px solid var(--gold);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--cream-dark);text-align:center;padding:8px}
+.tokoh-detail-text h2{color:var(--gold-light);font-size:20px;margin-bottom:4px}
+.tokoh-detail-text .role{color:var(--gold);font-size:13px;margin-bottom:10px;font-weight:600}
+.tokoh-detail-text .bio{color:var(--cream-dark);font-size:14px;line-height:1.8}
+.tokoh-detail .facts{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.fact-item{background:#3d200f;border-radius:8px;padding:10px 14px;font-size:13px;color:var(--cream-dark);border-left:3px solid var(--gold)}
+.back-small{padding:8px 16px;background:transparent;color:var(--cream-dark);border:1.5px solid var(--brown-light);border-radius:8px;cursor:pointer;font-size:13px;margin-bottom:16px}
+
+.timeline{position:relative;padding-left:24px}
+.timeline::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:2px;background:var(--gold)}
+.tl-item{position:relative;margin-bottom:20px;padding:14px 16px;background:var(--brown-mid);border:2px solid var(--brown-light);border-radius:12px;cursor:pointer;transition:all .2s}
+.tl-item:hover{border-color:var(--gold);background:var(--brown-light)}
+.tl-item::before{content:'';position:absolute;left:-19px;top:20px;width:14px;height:14px;background:var(--gold);border-radius:50%;border:2px solid var(--brown-dark)}
+.tl-date{font-size:12px;font-weight:700;color:var(--gold);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}
+.tl-event{font-size:14px;font-weight:600;color:var(--cream);margin-bottom:4px}
+.tl-desc{font-size:12px;color:var(--cream-dark);line-height:1.6;display:none}
+.tl-item.open .tl-desc{display:block;margin-top:8px}
+.tl-item.open{border-color:var(--gold)}
+
+.match-wrap{background:var(--brown-mid);border:2px solid var(--brown-light);border-radius:16px;padding:20px}
+.match-title{font-size:16px;font-weight:700;color:var(--gold-light);margin-bottom:16px;text-align:center}
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.match-col h4{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--cream-dark);margin-bottom:10px;font-weight:700}
+.match-item{padding:10px 14px;background:#3d200f;border:2px solid var(--brown-light);border-radius:8px;font-size:13px;color:var(--cream);cursor:pointer;margin-bottom:8px;transition:all .2s;font-weight:500}
+.match-item:hover:not(.matched){background:var(--brown-light);border-color:var(--gold)}
+.match-item.selected{border-color:var(--gold-light);background:rgba(212,160,23,0.15);color:var(--gold-light)}
+.match-item.matched{opacity:.5;cursor:not-allowed;text-decoration:line-through}
+.match-item.correct-match{background:var(--green-accent);border-color:#5a9e52;color:#d4ffd0;cursor:not-allowed}
+.match-item.wrong-match{background:var(--red-accent);border-color:#c44;color:#ffd0d0}
+.match-feedback{text-align:center;margin-top:14px;font-size:14px;font-weight:600;min-height:24px;color:var(--gold-light)}
+.match-score{text-align:center;margin-top:8px;font-size:13px;color:var(--cream-dark)}
+.match-reset{width:100%;margin-top:14px;padding:10px;background:var(--gold);color:var(--brown-dark);border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer}
+
+.pic-wrap{background:var(--brown-mid);border:2px solid var(--brown-light);border-radius:16px;overflow:hidden}
+.pic-top{background:#3d200f;padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+.pic-body{padding:24px}
+.pic-clue{background:#3d200f;border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:16px;margin-bottom:20px;font-size:15px;color:var(--cream);line-height:1.7}
+.pic-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.pic-opt{background:#3d200f;border:2px solid var(--brown-light);border-radius:12px;padding:16px 8px;text-align:center;cursor:pointer;transition:all .2s}
+.pic-opt:hover:not(.disabled){border-color:var(--gold);background:var(--brown-light)}
+.pic-opt .pic-label{font-size:13px;font-weight:600;color:var(--cream-dark);margin-top:4px}
+.pic-opt.correct{background:var(--green-accent);border-color:#5a9e52}
+.pic-opt.wrong{background:var(--red-accent);border-color:#c44}
+.pic-opt.disabled{cursor:not-allowed}
+
+.mystery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:14px;margin-bottom:16px}
+.mbox{background:linear-gradient(135deg,#5c3317,#3d200f);border:2px solid var(--gold);border-radius:14px;height:100px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--gold-light);cursor:pointer;transition:all .25s;text-align:center;padding:8px}
+.mbox:hover{transform:scale(1.05);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.mbox.opened{opacity:.3;cursor:not-allowed;transform:none;background:var(--brown-mid)}
+.mystery-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
+.mystery-modal-bg.show{display:flex}
+.mystery-modal{background:var(--brown-mid);border:2px solid var(--gold);border-radius:16px;padding:24px;max-width:480px;width:100%;animation:flipIn .4s ease}
+@keyframes flipIn{from{transform:rotateY(90deg);opacity:0}to{transform:rotateY(0);opacity:1}}
+
+.lit-page{background:var(--brown-mid);border:2px solid var(--brown-light);border-radius:16px;padding:24px}
+.lit-page h2{color:var(--gold-light);font-size:19px;margin:18px 0 8px}
+.lit-page h2:first-child{margin-top:0}
+.lit-page p{color:var(--cream-dark);font-size:14px;line-height:1.85;margin-bottom:6px}
+.lit-page ul{color:var(--cream-dark);font-size:14px;line-height:1.8;margin:6px 0 6px 20px}
+
+.lb-table{width:100%;border-collapse:collapse;margin-top:8px}
+.lb-table th{text-align:left;font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;padding:8px 10px;border-bottom:2px solid var(--brown-light)}
+.lb-table td{padding:10px;font-size:13px;color:var(--cream);border-bottom:1px solid var(--brown-light)}
+.lb-table tr.me{background:rgba(212,160,23,0.15)}
+.lb-game-select{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.lb-game-select button{padding:8px 14px;border-radius:8px;border:2px solid var(--brown-light);background:#3d200f;color:var(--cream-dark);font-size:12px;cursor:pointer;font-weight:600}
+.lb-game-select button.active{background:var(--gold);color:var(--brown-dark);border-color:var(--gold-light)}
+.lb-empty{text-align:center;color:var(--cream-dark);font-size:13px;padding:20px}
+
+.countdown-bg{position:fixed;inset:0;background:rgba(20,12,6,.92);display:none;align-items:center;justify-content:center;z-index:300}
+.countdown-bg.show{display:flex}
+.countdown-num{font-size:120px;font-weight:800;color:var(--gold-light);text-shadow:0 0 30px rgba(240,192,64,.6);animation:pop .8s ease}
+@keyframes pop{0%{transform:scale(.3);opacity:0}50%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+
+.name-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:400;padding:16px}
+.name-modal-bg.show{display:flex}
+.name-modal{background:var(--brown-mid);border:2px solid var(--gold);border-radius:16px;padding:26px;max-width:360px;width:100%;text-align:center}
+.name-modal h3{color:var(--gold-light);margin-bottom:6px;font-size:18px}
+.name-modal p{color:var(--cream-dark);font-size:13px;margin-bottom:14px}
+.name-modal input{width:100%;padding:10px 12px;border-radius:8px;border:2px solid var(--brown-light);background:#3d200f;color:var(--cream);font-size:14px;margin-bottom:12px}
+.name-modal button{width:100%;padding:10px;background:var(--gold);color:var(--brown-dark);border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:14px}
+
+@media(max-width:600px){
+  .options{grid-template-columns:1fr}
+  .match-cols{grid-template-columns:1fr}
+  .tokoh-detail-header{flex-direction:column}
+  .tokoh-detail-img{width:100%;height:200px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="header">
+  <h1>Proklamasi Kemerdekaan Indonesia</h1>
+  <p>Pengayaan Sejarah &mdash; Belajar dan bermain games!</p>
+  <p class="byline">by Kayla Nuranisa XI-3</p>
+</div>
+
+<div class="nav-tabs" id="navTabs">
+  <button class="tab-btn active" onclick="showScreen('home')">Home</button>
+  <button class="tab-btn" onclick="showScreen('literasi')">Literasi</button>
+  <button class="tab-btn" onclick="showScreen('leaderboard')">Peringkat</button>
+</div>
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div class="hero-banner">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-bg-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-date-badge">17 Agustus 1945</div>
+      <h2>Selamat Belajar, Teman-teman!</h2>
+      <p>Proklamasi Kemerdekaan Indonesia adalah peristiwa bersejarah yang mengakhiri ratusan tahun penjajahan. Baca materi di halaman Literasi, lalu uji kemampuanmu lewat berbagai permainan di bawah ini!</p>
+    </div>
+  </div>
+  <div class="game-grid">
+    <div class="game-card" onclick="showScreen('literasi')">
+      <div class="card-icon">&#128214;</div>
+      <h3>Literasi Materi</h3>
+      <p>Baca penjelasan lengkap sebelum mulai bermain</p>
+      <span class="badge">Wajib Baca</span>
+    </div>
+    <div class="game-card" onclick="goToGame('quiz')">
+      <div class="card-icon">&#129504;</div>
+      <h3>Kuis Klasik</h3>
+      <p>10 soal pilihan ganda level sulit lengkap penjelasan</p>
+      <span class="badge">10 Soal</span>
+    </div>
+    <div class="game-card" onclick="goToGame('mystery')">
+      <div class="card-icon">&#127873;</div>
+      <h3>Kotak Misteri</h3>
+      <p>Pilih kotak A/B/C, soal baru muncul setelah dipilih!</p>
+      <span class="badge">Seru!</span>
+    </div>
+    <div class="game-card" onclick="showScreen('tokoh')">
+      <div class="card-icon">&#128100;</div>
+      <h3>Galeri Tokoh</h3>
+      <p>Kenali para pahlawan yang berperan dalam proklamasi</p>
+      <span class="badge">6 Tokoh</span>
+    </div>
+    <div class="game-card" onclick="showScreen('timeline')">
+      <div class="card-icon">&#128197;</div>
+      <h3>Timeline Interaktif</h3>
+      <p>Klik setiap peristiwa untuk mengetahui detail kejadian</p>
+      <span class="badge">Klik &amp; Baca</span>
+    </div>
+    <div class="game-card" onclick="showScreen('match')">
+      <div class="card-icon">&#128279;</div>
+      <h3>Jodohkan!</h3>
+      <p>Pasangkan tokoh dengan peran mereka</p>
+      <span class="badge">Matching</span>
+    </div>
+  </div>
+</div>
+
+<!-- LITERASI -->
+<div id="screen-literasi" class="screen">
+  <div class="lit-page">
+    <h2>Latar Belakang</h2>
+    <p>Pada awal Agustus 1945, posisi Jepang dalam Perang Dunia II sudah sangat lemah. Setelah Amerika Serikat menjatuhkan bom atom di Hiroshima (6 Agustus) dan Nagasaki (9 Agustus), Jepang menyerah tanpa syarat kepada Sekutu pada 15 Agustus 1945. Menyerahnya Jepang menciptakan apa yang disebut sejarawan sebagai <em>vacuum of power</em> atau kekosongan kekuasaan di Indonesia, karena Jepang sudah kalah namun Sekutu belum datang untuk mengambil alih.</p>
+    <p>Para tokoh pergerakan nasional, terutama golongan muda, melihat momentum ini sebagai kesempatan emas untuk segera memproklamasikan kemerdekaan tanpa menunggu "hadiah" kemerdekaan dari Jepang yang sebelumnya dijanjikan melalui BPUPKI dan PPKI.</p>
+
+    <h2>Peristiwa Rengasdengklok</h2>
+    <p>Perbedaan pandangan muncul antara golongan tua (Soekarno-Hatta) yang ingin kemerdekaan diproses secara resmi melalui PPKI, dan golongan muda yang ingin proklamasi dilakukan segera dan murni atas kekuatan bangsa Indonesia sendiri. Karena desakan tidak membuahkan hasil, pada dini hari 16 Agustus 1945 sekelompok pemuda membawa Soekarno dan Hatta ke Rengasdengklok, Karawang, agar keduanya terhindar dari pengaruh Jepang dan bersedia segera memproklamasikan kemerdekaan.</p>
+    <p>Setelah ada kesepakatan dan jaminan keamanan dari Ahmad Soebardjo, Soekarno dan Hatta dibawa kembali ke Jakarta pada malam harinya untuk merumuskan teks proklamasi.</p>
+
+    <h2>Perumusan Teks Proklamasi</h2>
+    <p>Malam 16 Agustus 1945, rombongan menuju rumah Laksamana Tadashi Maeda di Jalan Imam Bonjol No. 1, Jakarta, karena rumah tersebut dianggap aman dari pengawasan militer Jepang yang berseberangan pendapat. Di ruang makan rumah itu, Soekarno menulis konsep teks proklamasi, dibantu pertimbangan kalimat dari Mohammad Hatta dan Ahmad Soebardjo, sementara tokoh-tokoh pemuda menyaksikan dari ruang lain.</p>
+    <p>Naskah tulisan tangan tersebut kemudian diketik oleh Sayuti Melik dengan beberapa perubahan kecil, antara lain perubahan kata "Wakil-wakil bangsa Indonesia" menjadi "Atas nama bangsa Indonesia", serta penulisan tanggal dengan cara khas saat itu, "Djakarta, 17-8-05" mengikuti tahun Jepang.</p>
+
+    <h2>Detik-Detik Proklamasi</h2>
+    <p>Pada pagi 17 Agustus 1945 pukul 10.00 WIB, di halaman rumah Soekarno, Jalan Pegangsaan Timur No. 56, Soekarno membacakan teks proklamasi didampingi Mohammad Hatta. Tempat ini dipilih karena Lapangan Ikada yang awalnya direncanakan dijaga ketat oleh tentara Jepang.</p>
+    <p>Setelah pembacaan, Bendera Merah Putih yang dijahit oleh Fatmawati dikibarkan oleh Latief Hendraningrat dan Soehoed Danoesoebroto, diiringi nyanyian spontan lagu Indonesia Raya oleh para hadirin.</p>
+
+    <h2>Penyebaran Berita Kemerdekaan</h2>
+    <p>Meski Jepang berusaha membatasi penyebaran berita, para pejuang seperti Yusuf Ronodipuro berhasil menyiarkannya lewat radio, sementara wartawan seperti B.M. Diah menyebarkannya melalui media cetak. Berita ini menyebar dari mulut ke mulut, radio, dan surat kabar hingga ke seluruh pelosok nusantara bahkan ke dunia internasional.</p>
+
+    <h2>Sidang PPKI dan Penataan Negara</h2>
+    <p>Sehari setelah proklamasi, tanggal 18 Agustus 1945, PPKI (Panitia Persiapan Kemerdekaan Indonesia) menggelar sidang pertama yang menghasilkan tiga keputusan penting: mengesahkan UUD 1945, memilih Soekarno sebagai Presiden dan Mohammad Hatta sebagai Wakil Presiden, serta membentuk Komite Nasional Indonesia Pusat sebagai lembaga sementara sebelum MPR/DPR terbentuk.</p>
+
+    <h2>Makna Proklamasi</h2>
+    <ul>
+      <li>Merupakan titik kulminasi perjuangan bangsa Indonesia melawan penjajahan yang berlangsung ratusan tahun.</li>
+      <li>Menjadi dasar hukum berdirinya Negara Kesatuan Republik Indonesia yang berdaulat, bersatu, adil, dan makmur.</li>
+      <li>Menjadi jembatan antara masa penjajahan dan masa kemerdekaan, sekaligus pengakuan kedaulatan rakyat Indonesia atas tanah airnya sendiri.</li>
+      <li>Mengubah status hukum bangsa Indonesia dari "bangsa terjajah" menjadi "bangsa yang merdeka dan berdaulat" di mata dunia internasional.</li>
+    </ul>
+    <p style="margin-top:14px;text-align:center"><button class="retry-btn" onclick="showScreen('home')" style="margin:0">Sudah paham, mulai bermain!</button></p>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="screen">
+  <div id="quiz-main">
+    <div class="quiz-wrap">
+      <div class="quiz-top">
+        <span class="quiz-title" id="q-label">Soal 1 dari 10</span>
+        <span class="score-pill" id="score-display">Skor: 0</span>
+      </div>
+      <div class="quiz-progress"><div class="quiz-progress-fill" id="quiz-progress" style="width:10%"></div></div>
+      <div class="quiz-body">
+        <div class="q-num" id="q-num"></div>
+        <div class="q-text" id="q-text"></div>
+        <div class="options" id="q-options"></div>
+        <div class="explanation" id="q-explanation"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Soal Berikutnya &rarr;</button>
+      </div>
+    </div>
+  </div>
+  <div id="quiz-result" style="display:none">
+    <div class="result-wrap">
+      <div class="result-trophy" id="r-trophy">&#127942;</div>
+      <h2 id="r-title">Hasil Kuis</h2>
+      <div class="result-score" id="r-score">0/10</div>
+      <p class="result-msg" id="r-msg"></p>
+      <div class="result-rank" id="r-rank"></div>
+      <div><button class="retry-btn" onclick="startQuiz()">Ulangi Kuis</button>
+      <button class="home-btn" onclick="showScreen('home')">Kembali ke Beranda</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- MYSTERY BOX -->
+<div id="screen-mystery" class="screen">
+  <div id="mystery-main">
+    <p style="text-align:center;color:var(--cream-dark);font-size:13px;margin-bottom:14px">Pilih salah satu kotak &mdash; soal baru muncul setelah kamu memilihnya!</p>
+    <div style="text-align:center;margin-bottom:10px"><span class="score-pill" id="mystery-score-display">Skor: 0</span></div>
+    <div class="mystery-grid" id="mystery-grid"></div>
+  </div>
+  <div id="mystery-result" style="display:none">
+    <div class="result-wrap">
+      <div class="result-trophy" id="m-trophy">&#127942;</div>
+      <h2 id="m-title">Hasil Kotak Misteri</h2>
+      <div class="result-score" id="m-score">0</div>
+      <p class="result-msg" id="m-msg"></p>
+      <div class="result-rank" id="m-rank"></div>
+      <div><button class="retry-btn" onclick="goToGame('mystery')">Main Lagi</button>
+      <button class="home-btn" onclick="showScreen('home')">Kembali ke Beranda</button></div>
+    </div>
+  </div>
+</div>
+<div class="mystery-modal-bg" id="mystery-modal-bg">
+  <div class="mystery-modal">
+    <div class="q-num" id="mystery-q-num"></div>
+    <div class="q-text" id="mystery-q-text"></div>
+    <div class="options" id="mystery-q-options"></div>
+    <div class="explanation" id="mystery-q-explanation"></div>
+    <button class="next-btn" id="mystery-next-btn" onclick="closeMysteryModal()">Lanjutkan &rarr;</button>
+  </div>
+</div>
+
+<!-- TEBAK LOKASI -->
+<div id="screen-tebaklokasi" class="screen">
+  <div id="tebaklokasi-main">
+    <div class="pic-wrap">
+      <div class="pic-top">
+        <span class="quiz-title" id="tl-label">Soal 1 dari 6</span>
+        <span class="score-pill" id="tl-score-display">Skor: 0</span>
+      </div>
+      <div class="quiz-progress"><div class="quiz-progress-fill" id="tl-progress" style="width:16%"></div></div>
+      <div class="pic-body">
+        <div class="pic-clue" id="tl-clue"></div>
+        <div class="pic-options" id="tl-options"></div>
+        <div class="explanation" id="tl-explanation"></div>
+        <button class="next-btn" id="tl-next-btn" onclick="nextTL()">Lanjut &rarr;</button>
+      </div>
+    </div>
+  </div>
+  <div id="tebaklokasi-result" style="display:none">
+    <div class="result-wrap">
+      <div class="result-trophy" id="tl-trophy">&#127942;</div>
+      <h2 id="tl-title">Hasil Tebak Lokasi</h2>
+      <div class="result-score" id="tl-final-score">0</div>
+      <p class="result-msg" id="tl-msg"></p>
+      <div class="result-rank" id="tl-rank"></div>
+      <div><button class="retry-btn" onclick="goToGame('tebaklokasi')">Main Lagi</button>
+      <button class="home-btn" onclick="showScreen('home')">Kembali ke Beranda</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOKOH -->
+<div id="screen-tokoh" class="screen">
+  <div id="tokoh-grid-view">
+    <div class="tokoh-grid" id="tokoh-grid"></div>
+  </div>
+  <div id="tokoh-detail-view" style="display:none">
+    <button class="back-small" onclick="showTokohGrid()">&larr; Kembali ke Galeri</button>
+    <div id="tokoh-detail-content"></div>
+  </div>
+</div>
+
+<!-- TIMELINE -->
+<div id="screen-timeline" class="screen">
+  <p style="color:var(--cream-dark);font-size:13px;margin-bottom:16px;text-align:center">Klik setiap peristiwa untuk melihat detail lengkapnya</p>
+  <div class="timeline" id="timeline-content"></div>
+</div>
+
+<!-- MATCH -->
+<div id="screen-match" class="screen">
+  <div class="match-wrap">
+    <div class="match-title">Jodohkan Tokoh dengan Perannya!</div>
+    <div class="match-cols">
+      <div>
+        <h4>Tokoh</h4>
+        <div id="match-left"></div>
+      </div>
+      <div>
+        <h4>Peran / Fakta</h4>
+        <div id="match-right"></div>
+      </div>
+    </div>
+    <div class="match-feedback" id="match-feedback"></div>
+    <div class="match-score" id="match-score"></div>
+    <button class="match-reset" onclick="initMatch()">Ulang Permainan</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="screen-leaderboard" class="screen">
+  <div class="lit-page">
+    <h2 style="margin-top:0">Papan Peringkat Online</h2>
+    <p style="margin-bottom:14px">Skor kamu dari setiap permainan tersimpan dan dibandingkan dengan teman-teman sekelas lainnya yang membuka aplikasi ini.</p>
+    <div class="lb-game-select" id="lb-game-select"></div>
+    <div id="lb-content"><p class="lb-empty">Memuat data peringkat...</p></div>
+  </div>
+</div>
+
+</div>
+
+<!-- countdown overlay -->
+<div class="countdown-bg" id="countdownBg"><div class="countdown-num" id="countdownNum">3</div></div>
+
+<!-- name modal -->
+<div class="name-modal-bg" id="nameModalBg">
+  <div class="name-modal">
+    <h3>Masukkan Nama</h3>
+    <p>Nama ini bisa pakai nama panggilan ya!</p>
+    <input type="text" id="nameInput" placeholder="Tulis namamu di sini..." maxlength="24">
+    <button onclick="savePlayerName()">Simpan &amp; Mulai Belajar</button>
+  </div>
+</div>
+
+<script>
+/* ===================== DATA ===================== */
+const QUESTIONS=[
+{q:"Pada tanggal berapa Proklamasi Kemerdekaan Indonesia dibacakan?",opts:["15 Agustus 1945","16 Agustus 1945","17 Agustus 1945","18 Agustus 1945"],ans:2,exp:"<strong>17 Agustus 1945</strong> adalah tanggal bersejarah Proklamasi Kemerdekaan Indonesia. Teks proklamasi dibacakan oleh Soekarno di Jalan Pegangsaan Timur No. 56, Jakarta pukul 10.00 WIB."},
+{q:"Siapa yang membacakan teks Proklamasi Kemerdekaan Indonesia?",opts:["Mohammad Hatta","Soekarno","Ahmad Soebardjo","Sayuti Melik"],ans:1,exp:"<strong>Soekarno</strong> (Bung Karno) yang membacakan teks proklamasi, didampingi oleh Mohammad Hatta. Soekarno menjadi Presiden pertama Republik Indonesia."},
+{q:"Di mana teks proklamasi kemerdekaan Indonesia dibacakan?",opts:["Istana Merdeka Jakarta","Jl. Pegangsaan Timur No. 56, Jakarta","Gedung Sumpah Pemuda","Lapangan Ikada Jakarta"],ans:1,exp:"Proklamasi dibacakan di rumah Soekarno, yaitu <strong>Jalan Pegangsaan Timur No. 56, Jakarta</strong> (sekarang Jalan Proklamasi). Tempat ini dipilih karena situasi keamanan yang tidak memungkinkan di Lapangan Ikada."},
+{q:"Siapakah yang mengetik naskah resmi Proklamasi Kemerdekaan Indonesia?",opts:["Soekarno","Mohammad Hatta","Sayuti Melik","Ahmad Soebardjo"],ans:2,exp:"<strong>Sayuti Melik</strong> adalah orang yang mengetik naskah proklamasi setelah naskah tulisan tangan Soekarno diperbaiki, menggunakan mesin tik di rumah Laksamana Maeda."},
+{q:"Peristiwa 'Rengasdengklok' terjadi pada tanggal?",opts:["14 Agustus 1945","16 Agustus 1945","15 Agustus 1945","17 Agustus 1945"],ans:1,exp:"<strong>Peristiwa Rengasdengklok</strong> terjadi pada 16 Agustus 1945. Soekarno dan Hatta dibawa para pemuda ke Rengasdengklok, Karawang, untuk mendesak proklamasi segera dilakukan tanpa campur tangan Jepang."},
+{q:"Siapakah tokoh pemuda yang memimpin pengamanan Soekarno-Hatta ke Rengasdengklok?",opts:["Wikana dan Chairul Saleh","Sukarni dan Yusuf Kunto","Sayuti Melik dan B.M. Diah","Adam Malik dan Sjahrir"],ans:1,exp:"<strong>Sukarni dan Yusuf Kunto</strong> (beserta Singgih) memimpin operasi membawa Soekarno-Hatta ke Rengasdengklok agar tidak terpengaruh keputusan Jepang."},
+{q:"Naskah proklamasi dirumuskan di rumah siapa pada malam 16 Agustus 1945?",opts:["Rumah Soekarno","Rumah Mohammad Hatta","Rumah Laksamana Maeda","Rumah Ahmad Soebardjo"],ans:2,exp:"Naskah proklamasi dirumuskan di <strong>Rumah Laksamana Tadashi Maeda</strong> di Jalan Imam Bonjol No. 1, Jakarta, karena Maeda memberi perlindungan agar penyusunan naskah berlangsung aman."},
+{q:"Siapakah yang mengibarkan Bendera Merah Putih setelah proklamasi dibacakan?",opts:["Fatmawati","Soekarno dan Hatta","Latief Hendraningrat dan Soehoed","Suhud dan SK Trimurti"],ans:2,exp:"<strong>Latief Hendraningrat dan Soehoed</strong> mengibarkan Bendera Merah Putih yang dijahit oleh Fatmawati, diiringi lagu Indonesia Raya."},
+{q:"Berita proklamasi kemerdekaan Indonesia disebarluaskan melalui radio oleh?",opts:["B.M. Diah","Sjahrir","Yusuf Ronodipuro","Adam Malik"],ans:2,exp:"<strong>Yusuf Ronodipuro</strong> menyebarkan berita proklamasi melalui siaran radio meski sempat dilarang Jepang."},
+{q:"Faktor utama yang mempercepat proklamasi kemerdekaan Indonesia adalah?",opts:["Kemenangan sekutu di Eropa","Kekalahan Jepang setelah bom atom di Hiroshima & Nagasaki","Tekanan dari PBB kepada Belanda","Pemberontakan rakyat Indonesia serentak"],ans:1,exp:"<strong>Bom atom di Hiroshima dan Nagasaki</strong> membuat Jepang menyerah pada 15 Agustus 1945, menciptakan kekosongan kekuasaan yang dimanfaatkan untuk segera memproklamasikan kemerdekaan."},
+{q:"Perubahan kata apa yang terjadi dari naskah tulisan tangan ke naskah ketikan proklamasi?",opts:["'Hal-hal' menjadi 'segala hal'","'Wakil-wakil bangsa Indonesia' menjadi 'Atas nama bangsa Indonesia'","'Proklamasi' menjadi 'Pernyataan'","'Merdeka' menjadi 'Bebas'"],ans:1,exp:"Sayuti Melik mengubah frasa <strong>'Wakil-wakil bangsa Indonesia'</strong> menjadi <strong>'Atas nama bangsa Indonesia'</strong> saat mengetik naskah, selain perubahan kecil lainnya."},
+{q:"Mengapa pembacaan proklamasi tidak dilakukan di Lapangan Ikada sesuai rencana awal?",opts:["Lapangan Ikada sedang direnovasi","Lapangan Ikada dijaga ketat oleh tentara Jepang","Soekarno sedang sakit","Cuaca buruk melanda Jakarta"],ans:1,exp:"Rencana awal di <strong>Lapangan Ikada</strong> dibatalkan karena dijaga ketat tentara Jepang, sehingga pembacaan dipindahkan ke kediaman Soekarno di Pegangsaan Timur."}
+];
+
+const TOKOH = [
+  {
+    name: "Soekarno",
+    role: "Presiden Pertama RI & Proklamator",
+    imgUrl: "https://iili.io/CzlBPxn.md.jpg",
+    bio: "Ir. Soekarno atau Bung Karno lahir pada 6 Juni 1901 di Surabaya. Beliau adalah arsitek kemerdekaan Indonesia yang membacakan teks proklamasi pada 17 Agustus 1945. Soekarno dikenal sebagai orator ulung yang mampu membakar semangat rakyat.",
+    facts: ["Lahir: 6 Juni 1901, Surabaya", "Menulis konsep awal teks proklamasi", "Dibuang ke Ende & Bengkulu sebelum merdeka", "Menjadi Presiden RI (1945&ndash;1967)", "Penggagas Pancasila pada 1 Juni 1945"]
+  },
+  {
+    name: "Mohammad Hatta",
+    role: "Wakil Presiden Pertama RI & Proklamator",
+    imgUrl: "https://iili.io/CzluB4e.th.jpg",
+    bio: "Drs. Mohammad Hatta atau Bung Hatta lahir 12 Agustus 1902 di Bukittinggi. Bersama Soekarno, beliau menjadi proklamator kemerdekaan. Hatta dikenal sangat jujur, cerdas, dan ahli dalam bidang ekonomi koperasi.",
+    facts: ["Lahir: 12 Agustus 1902, Bukittinggi", "Mendampingi Soekarno membacakan proklamasi", "Dikenal sebagai Bapak Koperasi Indonesia", "Mengundurkan diri sebagai Wakil Presiden 1956", "Wafat: 14 Maret 1980"]
+  },
+  {
+    name: "Fatmawati",
+    role: "Penjahit Bendera Merah Putih",
+    imgUrl: "https://iili.io/CzlTy2s.th.jpg",
+    aimgUrl: "https://historia.id/images/baca/fatmawati_01.jpg", 
+    bio: "Fatmawati Soekarno lahir 5 Februari 1923 di Bengkulu. Beliau adalah istri ketiga Soekarno dan dikenal sebagai penjahit Bendera Merah Putih yang dikibarkan pertama kali pada upacara proklamasi kemerdekaan Indonesia.",
+    facts: ["Lahir: 5 Februari 1923, Bengkulu", "Menjahit Bendera Pusaka Merah Putih", "Bendera dijahit tanpa pola, menggunakan kain katun", "Sang Saka Merah Putih kini tersimpan di Istana Merdeka", "Wafat: 14 Mei 1980"]
+  },
+  {
+    name: "Ahmad Soebardjo",
+    role: "Perumus Naskah Proklamasi",
+    imgUrl: "https://iili.io/CzlTNmQ.jpg",
+    bio: "Mr. Raden Ahmad Soebardjo Djojoadisoerjo (1896&ndash;1978) adalah Menteri Luar Negeri pertama RI. Beliau berperan penting dalam merumuskan kata-kata naskah proklamasi bersama Soekarno dan Hatta di rumah Laksamana Maeda.",
+    facts: ["Lahir: 23 Maret 1896, Karawang", "Menjadi jembatan antara golongan tua dan muda", "Menjamin keselamatan Soekarno-Hatta setelah Rengasdengklok", "Menjadi Menteri Luar Negeri RI pertama", "Berperan meyakinkan pemuda agar proklamasi dilakukan 17 Agustus"]
+  },
+  {
+    name: "Sayuti Melik",
+    role: "Pengetik Naskah Proklamasi",
+    imgUrl: "https://iili.io/Czlz4MF.md.jpg",
+    bio: "Mohamad Ibnu Sayuti Melik (1908&ndash;1989) adalah tokoh pers dan pejuang kemerdekaan. Beliau mengetik naskah resmi proklamasi berdasarkan tulisan tangan Soekarno yang telah dikoreksi, menggunakan mesin tik di rumah Laksamana Maeda.",
+    facts: ["Mengetik naskah proklamasi versi final", "Terdapat 3 perubahan dari naskah tulisan tangan Soekarno", "Suami dari SK Trimurti (tokoh perempuan pejuang)", "Juga dikenal sebagai wartawan pejuang", "Wafat: 27 Februari 1989"]
+  },
+  {
+    name: "Laksamana Maeda",
+    role: "Penyedia Tempat Perumusan Naskah",
+    imgUrl: "https://iili.io/CzlzyMX.md.jpg",
+    bio: "Laksamana Tadashi Maeda adalah perwira Angkatan Laut Jepang yang bersimpati kepada perjuangan kemerdekaan Indonesia. Beliau menyediakan rumahnya di Jalan Imam Bonjol No. 1 sebagai tempat perumusan naskah proklamasi pada malam 16 Agustus 1945.",
+    facts: ["Pangkat: Laksamana Muda Angkatan Laut Jepang", "Memberikan perlindungan diplomatik saat perumusan", "Rumahnya kini menjadi Museum Perumusan Naskah Proklamasi", "Bersimpati pada perjuangan kemerdekaan Indonesia", "Menanggung risiko besar karena melindungi para pemimpin RI"]
+  }
+];
+
+const TIMELINE=[
+{date:"6 Agustus 1945",event:"Bom Atom Hiroshima",desc:"Amerika Serikat menjatuhkan bom atom 'Little Boy' di Hiroshima, menewaskan sekitar 70.000&ndash;80.000 orang seketika. Ini menjadi pukulan telak bagi Jepang dan mengubah jalannya Perang Dunia II."},
+{date:"9 Agustus 1945",event:"Bom Atom Nagasaki",desc:"Bom atom kedua 'Fat Man' dijatuhkan di Nagasaki. Sebelumnya, Soekarno, Hatta, dan Radjiman Wediodiningrat dipanggil ke Dalat, Vietnam untuk bertemu Marsekal Terauchi."},
+{date:"14&ndash;15 Agustus 1945",event:"Jepang Menyerah",desc:"Kaisar Hirohito mengumumkan penyerahan Jepang kepada Sekutu pada 15 Agustus 1945. Berita ini segera diketahui para pemuda Indonesia melalui siaran radio gelap, menciptakan 'vacuum of power'."},
+{date:"15 Agustus 1945",event:"Desakan Golongan Muda",desc:"Para pemuda mendesak Soekarno-Hatta untuk segera memproklamasikan kemerdekaan tanpa menunggu keputusan PPKI yang dianggap masih terkait Jepang."},
+{date:"16 Agustus 1945 dini hari",event:"Peristiwa Rengasdengklok",desc:"Soekarno dan Hatta diamankan oleh para pemuda ke Rengasdengklok, Karawang, Jawa Barat untuk menjauhkan mereka dari pengaruh Jepang."},
+{date:"16 Agustus 1945 malam",event:"Perumusan Naskah Proklamasi",desc:"Di rumah Laksamana Maeda, Soekarno, Hatta, dan Ahmad Soebardjo merumuskan naskah proklamasi. Naskah kemudian diketik oleh Sayuti Melik."},
+{date:"17 Agustus 1945, pukul 10.00",event:"PROKLAMASI KEMERDEKAAN",desc:"Soekarno membacakan teks proklamasi di Jalan Pegangsaan Timur No. 56 Jakarta, didampingi Hatta. Bendera Merah Putih dikibarkan diiringi Indonesia Raya."},
+{date:"18 Agustus 1945",event:"Sidang PPKI Pertama",desc:"PPKI mengesahkan UUD 1945, memilih Soekarno sebagai Presiden dan Hatta sebagai Wakil Presiden, serta membentuk Komite Nasional Indonesia Pusat."}
+];
+
+const MATCH_DATA=[
+{left:"Soekarno",right:"Membacakan teks proklamasi"},
+{left:"Mohammad Hatta",right:"Bapak Koperasi Indonesia"},
+{left:"Fatmawati",right:"Menjahit Bendera Merah Putih"},
+{left:"Sayuti Melik",right:"Mengetik naskah proklamasi"},
+{left:"Laksamana Maeda",right:"Menyediakan rumah untuk perumusan"},
+{left:"Ahmad Soebardjo",right:"Menjadi Menlu RI pertama"}
+];
+
+const MYSTERY_Q=[
+{points:100,q:"Siapa penyiar yang menyiarkan berita proklamasi lewat radio meski dilarang Jepang?",opts:["Adam Malik","Yusuf Ronodipuro","B.M. Diah","Sjahrir"],ans:1,exp:"<strong>Yusuf Ronodipuro</strong> menyiarkan berita proklamasi lewat radio walau sempat dihalangi pihak Jepang."},
+{points:150,q:"Apa nama jalan tempat rumah Laksamana Maeda berada?",opts:["Jl. Imam Bonjol","Jl. Pegangsaan Timur","Jl. Diponegoro","Jl. Sudirman"],ans:0,exp:"Rumah Laksamana Maeda berada di <strong>Jalan Imam Bonjol No. 1</strong>, Jakarta."},
+{points:200,q:"Lembaga apa yang dibentuk pada sidang PPKI 18 Agustus 1945 sebagai badan legislatif sementara?",opts:["BPUPKI","KNIP","Volksraad","MPRS"],ans:1,exp:"<strong>Komite Nasional Indonesia Pusat (KNIP)</strong> dibentuk sebagai badan legislatif sementara sebelum MPR/DPR resmi terbentuk."},
+{points:250,q:"Mengapa golongan muda tidak ingin proklamasi dilakukan melalui PPKI?",opts:["PPKI dianggap terlalu lambat bersidang","PPKI dianggap bentukan dan terkait Jepang","PPKI tidak memiliki Soekarno-Hatta","PPKI sudah dibubarkan Jepang"],ans:1,exp:"Golongan muda menginginkan kemerdekaan murni hasil perjuangan bangsa sendiri, bukan <strong>'hadiah' dari Jepang melalui PPKI</strong> yang dianggap bentukan pendudukan Jepang."},
+{points:300,q:"Apa peran utama Ahmad Soebardjo dalam peristiwa Rengasdengklok?",opts:["Menjadi penculik Soekarno-Hatta","Menjamin keselamatan dan membawa kembali Soekarno-Hatta ke Jakarta","Mengetik naskah proklamasi","Mengibarkan bendera merah putih"],ans:1,exp:"Ahmad Soebardjo <strong>menjamin keselamatan Soekarno-Hatta</strong> kepada golongan muda sehingga keduanya bersedia dibawa kembali ke Jakarta untuk merumuskan proklamasi."},
+{points:350,q:"Apa istilah yang digunakan sejarawan untuk menggambarkan situasi setelah Jepang menyerah namun Sekutu belum tiba?",opts:["Status quo","Vacuum of power","Interregnum politik","Masa transisi damai"],ans:1,exp:"Situasi ini disebut <strong>'vacuum of power'</strong> atau kekosongan kekuasaan, yang dimanfaatkan para pemimpin Indonesia untuk segera memproklamasikan kemerdekaan."}
+];
+
+const TEBAKLOKASI_Q=[
+{clue:"Lokasi ini adalah tempat naskah proklamasi dirumuskan pada malam 16 Agustus 1945, milik seorang perwira Jepang yang bersimpati pada kemerdekaan Indonesia.",ans:0,opts:[{label:"Rumah Laksamana Maeda"},{label:"Istana Merdeka"},{label:"Lapangan Ikada"},{label:"Rengasdengklok"}],exp:"Naskah proklamasi dirumuskan di <strong>Rumah Laksamana Maeda</strong>, Jl. Imam Bonjol No. 1, Jakarta."},
+{clue:"Lokasi ini adalah tempat Soekarno dan Hatta diamankan oleh para pemuda pada 16 Agustus 1945 dini hari, jauh dari pengaruh Jepang.",ans:0,opts:[{label:"Rengasdengklok, Karawang"},{label:"Rumah Laksamana Maeda"},{label:"Bandung"},{label:"Lapangan Ikada"}],exp:"<strong>Rengasdengklok, Karawang</strong> adalah tempat Soekarno-Hatta diamankan oleh golongan pemuda."},
+{clue:"Lokasi ini awalnya direncanakan sebagai tempat pembacaan proklamasi, namun dibatalkan karena dijaga ketat tentara Jepang.",ans:0,opts:[{label:"Lapangan Ikada"},{label:"Jl. Pegangsaan Timur No. 56"},{label:"Rumah Laksamana Maeda"},{label:"Rengasdengklok"}],exp:"<strong>Lapangan Ikada</strong> dibatalkan sebagai lokasi karena dijaga ketat tentara Jepang, sehingga pembacaan dipindah ke kediaman Soekarno."},
+{clue:"Lokasi inilah tempat sebenarnya teks proklamasi dibacakan pada pukul 10.00 WIB, 17 Agustus 1945.",ans:0,opts:[{label:"Jl. Pegangsaan Timur No. 56"},{label:"Lapangan Ikada"},{label:"Istana Merdeka"},{label:"Rumah Laksamana Maeda"}],exp:"Proklamasi dibacakan di kediaman Soekarno, <strong>Jl. Pegangsaan Timur No. 56</strong>, Jakarta."},
+{clue:"Dua kota di Jepang ini dijatuhi bom atom oleh Amerika Serikat pada awal Agustus 1945, mempercepat menyerahnya Jepang.",ans:0,opts:[{label:"Hiroshima & Nagasaki"},{label:"Tokyo & Osaka"},{label:"Kyoto & Nagoya"},{label:"Yokohama & Kobe"}],exp:"<strong>Hiroshima (6 Agustus)</strong> dan <strong>Nagasaki (9 Agustus)</strong> dijatuhi bom atom, mempercepat penyerahan Jepang kepada Sekutu."},
+{clue:"Kota di Vietnam ini menjadi tempat Soekarno, Hatta, dan Radjiman dipanggil bertemu Marsekal Terauchi sebelum proklamasi.",ans:0,opts:[{label:"Dalat"},{label:"Hanoi"},{label:"Saigon"},{label:"Hue"}],exp:"Soekarno, Hatta, dan Radjiman Wediodiningrat dipanggil ke <strong>Dalat, Vietnam</strong> untuk bertemu Marsekal Terauchi menjelang kekalahan Jepang."}
+];
+
+/* ===================== STATE ===================== */
+let curQ=0,score=0,answered=false;
+let matchSelected=null,matchScore=0;
+let mysteryScore=0,mysteryOpenedCount=0;
+let tlIdx=0,tlScore=0;
+let playerName=null;
+
+/* ===================== NAV ===================== */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('screen-'+id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+  var map={home:0,literasi:1,leaderboard:2};
+  if(map[id]!==undefined) document.querySelectorAll('.tab-btn')[map[id]].classList.add('active');
+  if(id==='tokoh'){initTokoh();}
+  if(id==='timeline'){initTimeline();}
+  if(id==='match'){initMatch();}
+  if(id==='leaderboard'){initLeaderboard();}
+}
+
+function goToGame(game){
+  runCountdown(function(){
+    if(game==='quiz'){ showScreenRaw('quiz'); startQuiz(); }
+    if(game==='mystery'){ showScreenRaw('mystery'); startMystery(); }
+    if(game==='tebaklokasi'){ showScreenRaw('tebaklokasi'); startTL(); }
+  });
+}
+function showScreenRaw(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('screen-'+id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+}
+
+function runCountdown(cb){
+  var bg=document.getElementById('countdownBg');
+  var num=document.getElementById('countdownNum');
+  bg.classList.add('show');
+  var n=3;
+  num.textContent=n;
+  num.style.animation='none'; void num.offsetWidth; num.style.animation='pop .8s ease';
+  var iv=setInterval(function(){
+    n--;
+    if(n>0){ num.textContent=n; num.style.animation='none'; void num.offsetWidth; num.style.animation='pop .8s ease'; }
+    else if(n===0){ num.textContent='MULAI!'; num.style.animation='none'; void num.offsetWidth; num.style.animation='pop .8s ease'; }
+    else { clearInterval(iv); bg.classList.remove('show'); cb(); }
+  },800);
+}
+
+/* ===================== NAME / STORAGE ===================== */
+async function initPlayerName(){
+  try{ var r=await window.storage.get('playerName',false); if(r&&r.value){ playerName=r.value; return; } }catch(e){}
+  document.getElementById('nameModalBg').classList.add('show');
+}
+async function savePlayerName(){
+  var v=document.getElementById('nameInput').value.trim();
+  if(!v){ document.getElementById('nameInput').focus(); return; }
+  playerName=v;
+  try{ await window.storage.set('playerName',v,false); }catch(e){}
+  document.getElementById('nameModalBg').classList.remove('show');
+}
+async function submitScore(game,sc,total){
+  if(!playerName) return;
+  try{
+    var key='leaderboard:'+game+':'+playerName.replace(/[^a-zA-Z0-9]/g,'')+':'+Date.now();
+    await window.storage.set(key,JSON.stringify({name:playerName,score:sc,total:total,date:new Date().toLocaleDateString('id-ID')}),true);
+  }catch(e){}
+}
+async function getRankMessage(game,myScore){
+  try{
+    var list=await window.storage.list('leaderboard:'+game+':',true);
+    if(!list||!list.keys||!list.keys.length) return '';
+    var entries=[];
+    for(var k of list.keys){ try{ var r=await window.storage.get(k,true); if(r&&r.value) entries.push(JSON.parse(r.value)); }catch(e){} }
+    var best={};
+    entries.forEach(function(e){ if(!best[e.name]||e.score>best[e.name].score) best[e.name]=e; });
+    var arr=Object.values(best).sort(function(a,b){return b.score-a.score;});
+    var myBest=myScore;
+    if(best[playerName]&&best[playerName].score>myScore) myBest=best[playerName].score;
+    var rank=1;
+    arr.forEach(function(e){ if(e.score>myBest) rank++; });
+    return 'Kamu berada di peringkat ke-'+rank+' dari '+(arr.length||1)+' pemain online untuk permainan ini!';
+  }catch(e){ return ''; }
+}
+
+const LB_GAMES=[{id:'quiz',label:'Kuis Klasik'},{id:'mystery',label:'Kotak Misteri'},{id:'tebaklokasi',label:'Tebak Lokasi'}];
+var currentLbGame='quiz';
+function initLeaderboard(){
+  var sel=document.getElementById('lb-game-select');
+  sel.innerHTML='';
+  LB_GAMES.forEach(function(g){
+    var b=document.createElement('button');
+    b.textContent=g.label;
+    b.className=(g.id===currentLbGame?'active':'');
+    b.onclick=function(){ currentLbGame=g.id; initLeaderboard(); };
+    sel.appendChild(b);
+  });
+  renderLeaderboardContent(currentLbGame);
+}
+async function renderLeaderboardContent(game){
+  var c=document.getElementById('lb-content');
+  c.innerHTML='<p class="lb-empty">Memuat data peringkat...</p>';
+  try{
+    var list=await window.storage.list('leaderboard:'+game+':',true);
+    if(!list||!list.keys||!list.keys.length){ c.innerHTML='<p class="lb-empty">Belum ada data. Mainkan permainan ini untuk masuk ke papan peringkat!</p>'; return; }
+    var entries=[];
+    for(var k of list.keys){ try{ var r=await window.storage.get(k,true); if(r&&r.value) entries.push(JSON.parse(r.value)); }catch(e){} }
+    var best={};
+    entries.forEach(function(e){ if(!best[e.name]||e.score>best[e.name].score) best[e.name]=e; });
+    var arr=Object.values(best).sort(function(a,b){return b.score-a.score;}).slice(0,20);
+    var html='<table class="lb-table"><tr><th>#</th><th>Nama</th><th>Skor</th><th>Tanggal</th></tr>';
+    arr.forEach(function(e,i){
+      var isMe=playerName&&e.name===playerName;
+      html+='<tr class="'+(isMe?'me':'')+'"><td>'+(i+1)+'</td><td>'+e.name+(isMe?' (kamu)':'')+'</td><td>'+e.score+(e.total?('/'+e.total):'')+'</td><td>'+e.date+'</td></tr>';
+    });
+    html+='</table>';
+    c.innerHTML=html;
+  }catch(e){ c.innerHTML='<p class="lb-empty">Gagal memuat papan peringkat.</p>'; }
+}
+
+/* ===================== QUIZ ===================== */
+function startQuiz(){
+  curQ=0;score=0;answered=false;
+  document.getElementById('quiz-main').style.display='block';
+  document.getElementById('quiz-result').style.display='none';
+  renderQuestion();
+}
+function renderQuestion(){
+  var q=QUESTIONS[curQ];
+  document.getElementById('q-label').textContent='Soal '+(curQ+1)+' dari '+QUESTIONS.length;
+  document.getElementById('score-display').textContent='Skor: '+score;
+  document.getElementById('quiz-progress').style.width=(((curQ+1)/QUESTIONS.length)*100)+'%';
+  document.getElementById('q-num').textContent='Pertanyaan '+(curQ+1);
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-explanation').classList.remove('show');
+  document.getElementById('q-explanation').innerHTML='';
+  document.getElementById('next-btn').classList.remove('show');
+  answered=false;
+  var opts=document.getElementById('q-options');
+  opts.innerHTML='';
+  q.opts.forEach(function(o,i){
+    var btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.textContent=String.fromCharCode(65+i)+'. '+o;
+    btn.onclick=function(){selectAnswer(i,btn);};
+    opts.appendChild(btn);
+  });
+}
+function selectAnswer(idx,btn){
+  if(answered)return;
+  answered=true;
+  var q=QUESTIONS[curQ];
+  var allBtns=document.querySelectorAll('#q-options .opt-btn');
+  allBtns.forEach(function(b){b.disabled=true;});
+  if(idx===q.ans){btn.classList.add('correct');score++;}
+  else{btn.classList.add('wrong');allBtns[q.ans].classList.add('correct');}
+  var exp=document.getElementById('q-explanation');
+  exp.innerHTML='Penjelasan: '+q.exp;
+  exp.classList.add('show');
+  document.getElementById('next-btn').classList.add('show');
+  document.getElementById('score-display').textContent='Skor: '+score;
+}
+function nextQuestion(){
+  curQ++;
+  if(curQ>=QUESTIONS.length){showQuizResult();}
+  else{renderQuestion();}
+}
+async function showQuizResult(){
+  document.getElementById('quiz-main').style.display='none';
+  document.getElementById('quiz-result').style.display='block';
+  var pct=score/QUESTIONS.length;
+  document.getElementById('r-score').textContent=score+'/'+QUESTIONS.length;
+  var trophy='&#127942;',title='',msg='';
+  if(pct>=0.9){trophy='&#129351;';title='Luar Biasa!';msg='Kamu menguasai materi Proklamasi Kemerdekaan dengan sangat baik!';}
+  else if(pct>=0.7){trophy='&#129352;';title='Bagus Sekali!';msg='Pemahaman kamu sudah bagus! Ulangi sekali lagi untuk memperkuat ingatan.';}
+  else if(pct>=0.5){trophy='&#129353;';title='Cukup Baik!';msg='Kamu sudah memahami sebagian materi. Pelajari lagi bagian yang belum dikuasai!';}
+  else{trophy='&#128214;';title='Perlu Belajar Lagi';msg='Jangan menyerah! Baca lagi halaman Literasi lalu coba lagi. Kamu pasti bisa!';}
+  document.getElementById('r-trophy').innerHTML=trophy;
+  document.getElementById('r-title').textContent=title;
+  document.getElementById('r-msg').textContent=msg;
+  document.getElementById('r-rank').textContent='Menghitung peringkat...';
+  await submitScore('quiz',score,QUESTIONS.length);
+  document.getElementById('r-rank').textContent=await getRankMessage('quiz',score);
+}
+
+/* ===================== MYSTERY BOX ===================== */
+function startMystery(){
+  mysteryScore=0;mysteryOpenedCount=0;
+  document.getElementById('mystery-main').style.display='block';
+  document.getElementById('mystery-result').style.display='none';
+  document.getElementById('mystery-score-display').textContent='Skor: 0';
+  var grid=document.getElementById('mystery-grid');
+  grid.innerHTML='';
+  var labels=['A','B','C','D','E','F'];
+  MYSTERY_Q.forEach(function(q,i){
+    var box=document.createElement('div');
+    box.className='mbox';
+    box.textContent='Kotak '+labels[i];
+    box.onclick=function(){ openMysteryBox(i,box); };
+    grid.appendChild(box);
+  });
+}
+function openMysteryBox(qi,boxEl){
+  if(boxEl.classList.contains('opened'))return;
+  boxEl.classList.add('opened');
+  boxEl.textContent='Dibuka';
+  var q=MYSTERY_Q[qi];
+  document.getElementById('mystery-q-num').textContent='Pertanyaan ('+q.points+' poin)';
+  document.getElementById('mystery-q-text').textContent=q.q;
+  document.getElementById('mystery-q-explanation').classList.remove('show');
+  document.getElementById('mystery-q-explanation').innerHTML='';
+  document.getElementById('mystery-next-btn').classList.remove('show');
+  var opts=document.getElementById('mystery-q-options');
+  opts.innerHTML='';
+  q.opts.forEach(function(o,i){
+    var btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.textContent=String.fromCharCode(65+i)+'. '+o;
+    btn.onclick=function(){ selectMysteryAnswer(i,btn,q); };
+    opts.appendChild(btn);
+  });
+  document.getElementById('mystery-modal-bg').classList.add('show');
+}
+function selectMysteryAnswer(idx,btn,q){
+  var allBtns=document.querySelectorAll('#mystery-q-options .opt-btn');
+  if(allBtns[0].disabled)return;
+  allBtns.forEach(function(b){b.disabled=true;});
+  if(idx===q.ans){btn.classList.add('correct');mysteryScore+=q.points;}
+  else{btn.classList.add('wrong');allBtns[q.ans].classList.add('correct');}
+  var exp=document.getElementById('mystery-q-explanation');
+  exp.innerHTML='Penjelasan: '+q.exp;
+  exp.classList.add('show');
+  document.getElementById('mystery-next-btn').classList.add('show');
+  document.getElementById('mystery-score-display').textContent='Skor: '+mysteryScore;
+}
+async function closeMysteryModal(){
+  document.getElementById('mystery-modal-bg').classList.remove('show');
+  mysteryOpenedCount++;
+  if(mysteryOpenedCount>=MYSTERY_Q.length){
+    document.getElementById('mystery-main').style.display='none';
+    document.getElementById('mystery-result').style.display='block';
+    document.getElementById('m-score').textContent=mysteryScore+' poin';
+    document.getElementById('m-title').textContent='Selesai!';
+    document.getElementById('m-msg').textContent='Kamu berhasil membuka semua kotak misteri!';
+    document.getElementById('m-rank').textContent='Menghitung peringkat...';
+    await submitScore('mystery',mysteryScore,null);
+    document.getElementById('m-rank').textContent=await getRankMessage('mystery',mysteryScore);
+  }
+}
+
+/* ===================== TEBAK LOKASI ===================== */
+function startTL(){
+  tlIdx=0;tlScore=0;
+  document.getElementById('tebaklokasi-main').style.display='block';
+  document.getElementById('tebaklokasi-result').style.display='none';
+  renderTL();
+}
+function renderTL(){
+  var q=TEBAKLOKASI_Q[tlIdx];
+  document.getElementById('tl-label').textContent='Soal '+(tlIdx+1)+' dari '+TEBAKLOKASI_Q.length;
+  document.getElementById('tl-score-display').textContent='Skor: '+tlScore;
+  document.getElementById('tl-progress').style.width=(((tlIdx+1)/TEBAKLOKASI_Q.length)*100)+'%';
+  document.getElementById('tl-clue').textContent=q.clue;
+  document.getElementById('tl-explanation').classList.remove('show');
+  document.getElementById('tl-explanation').innerHTML='';
+  document.getElementById('tl-next-btn').classList.remove('show');
+  var opts=document.getElementById('tl-options');
+  opts.innerHTML='';
+  q.opts.forEach(function(o,i){
+    var div=document.createElement('div');
+    div.className='pic-opt';
+    div.innerHTML='<div class="pic-label">'+o.label+'</div>';
+    div.style.padding='18px 10px';
+    div.onclick=function(){ selectTL(i,div,q); };
+    opts.appendChild(div);
+  });
+}
+function selectTL(idx,div,q){
+  var allOpts=document.querySelectorAll('#tl-options .pic-opt');
+  if(allOpts[0].classList.contains('disabled'))return;
+  allOpts.forEach(function(o){o.classList.add('disabled');});
+  if(idx===q.ans){div.classList.add('correct');tlScore++;}
+  else{div.classList.add('wrong');allOpts[q.ans].classList.add('correct');}
+  document.getElementById('tl-score-display').textContent='Skor: '+tlScore;
+  var exp=document.getElementById('tl-explanation');
+  exp.innerHTML='Penjelasan: '+q.exp;
+  exp.classList.add('show');
+  document.getElementById('tl-next-btn').classList.add('show');
+}
+function nextTL(){
+  tlIdx++;
+  if(tlIdx>=TEBAKLOKASI_Q.length){showTLResult();}
+  else{renderTL();}
+}
+async function showTLResult(){
+  document.getElementById('tebaklokasi-main').style.display='none';
+  document.getElementById('tebaklokasi-result').style.display='block';
+  document.getElementById('tl-final-score').textContent=tlScore+'/'+TEBAKLOKASI_Q.length;
+  var pct=tlScore/TEBAKLOKASI_Q.length;
+  document.getElementById('tl-trophy').innerHTML=pct>=0.8?'&#129351;':pct>=0.5?'&#129352;':'&#128214;';
+  document.getElementById('tl-title').textContent=pct>=0.8?'Jago Mengenal Lokasi!':pct>=0.5?'Sudah Cukup Baik!':'Yuk Belajar Lagi!';
+  document.getElementById('tl-msg').textContent='Kamu menebak '+tlScore+' dari '+TEBAKLOKASI_Q.length+' lokasi dengan benar.';
+  document.getElementById('tl-rank').textContent='Menghitung peringkat...';
+  await submitScore('tebaklokasi',tlScore,TEBAKLOKASI_Q.length);
+  document.getElementById('tl-rank').textContent=await getRankMessage('tebaklokasi',tlScore);
+}
+
+/* ===================== TOKOH ===================== */
+function initTokoh(){
+  var grid=document.getElementById('tokoh-grid');
+  grid.innerHTML='';
+  TOKOH.forEach(function(t,i){
+    var card=document.createElement('div');
+    card.className='tokoh-card';
+    var imgHtml='<div class="tokoh-img-wrap"><img src="'+t.imgUrl+'" alt="'+t.name+'" onerror="this.parentNode.innerHTML=\'<div class=&quot;img-fallback&quot;>'+t.name+'</div>\'" loading="lazy"></div>';
+    card.innerHTML=imgHtml+'<div class="tokoh-info"><h3>'+t.name+'</h3><p>'+t.role+'</p></div>';
+    card.onclick=function(){showTokohDetail(i);};
+    grid.appendChild(card);
+  });
+  document.getElementById('tokoh-grid-view').style.display='block';
+  document.getElementById('tokoh-detail-view').style.display='none';
+}
+function showTokohDetail(i){
+  var t=TOKOH[i];
+  var factsHTML=t.facts.map(function(f){return '<div class="fact-item">'+f+'</div>';}).join('');
+  var imgEl='<img src="'+t.imgUrl+'" alt="'+t.name+'" class="tokoh-detail-img" onerror="this.outerHTML=\'<div class=&quot;tokoh-detail-img-fallback&quot;>'+t.name+'</div>\'" loading="lazy">';
+  document.getElementById('tokoh-detail-content').innerHTML=
+    '<div class="tokoh-detail show">'+
+    '<div class="tokoh-detail-header">'+imgEl+
+    '<div class="tokoh-detail-text"><h2>'+t.name+'</h2><div class="role">'+t.role+'</div><div class="bio">'+t.bio+'</div></div>'+
+    '</div>'+
+    '<div class="facts">'+factsHTML+'</div>'+
+    '</div>';
+  document.getElementById('tokoh-grid-view').style.display='none';
+  document.getElementById('tokoh-detail-view').style.display='block';
+}
+function showTokohGrid(){
+  document.getElementById('tokoh-grid-view').style.display='block';
+  document.getElementById('tokoh-detail-view').style.display='none';
+}
+
+/* ===================== TIMELINE ===================== */
+function initTimeline(){
+  var tl=document.getElementById('timeline-content');
+  tl.innerHTML='';
+  TIMELINE.forEach(function(item){
+    var div=document.createElement('div');
+    div.className='tl-item';
+    div.innerHTML='<div class="tl-date">'+item.date+'</div><div class="tl-event">'+item.event+'</div><div class="tl-desc">'+item.desc+'</div>';
+    div.onclick=function(){div.classList.toggle('open');};
+    tl.appendChild(div);
+  });
+}
+
+/* ===================== MATCH ===================== */
+function initMatch(){
+  matchSelected=null;matchScore=0;
+  var shuffledLeft=MATCH_DATA.slice().sort(function(){return Math.random()-.5;});
+  var rightShuffled=MATCH_DATA.map(function(d){return d.right;}).sort(function(){return Math.random()-.5;});
+  var left=document.getElementById('match-left');
+  var right=document.getElementById('match-right');
+  left.innerHTML='';right.innerHTML='';
+  document.getElementById('match-feedback').textContent='';
+  document.getElementById('match-score').textContent='';
+  shuffledLeft.forEach(function(item){
+    var div=document.createElement('div');
+    div.className='match-item';
+    div.dataset.val=item.left;
+    div.textContent=item.left;
+    div.onclick=function(){selectMatch(div,'left',item.left);};
+    left.appendChild(div);
+  });
+  rightShuffled.forEach(function(r){
+    var div=document.createElement('div');
+    div.className='match-item';
+    div.dataset.val=r;
+    div.textContent=r;
+    div.onclick=function(){selectMatch(div,'right',r);};
+    right.appendChild(div);
+  });
+}
+function selectMatch(div,side,val){
+  if(div.classList.contains('matched')||div.classList.contains('correct-match'))return;
+  if(matchSelected===null){
+    if(side==='left'){
+      document.querySelectorAll('#match-left .match-item').forEach(function(d){d.classList.remove('selected');});
+      div.classList.add('selected');
+      matchSelected={side:side,val:val,el:div};
+    }
+  } else {
+    if(matchSelected.side==='left'&&side==='right'){
+      var correctRight=null;
+      for(var i=0;i<MATCH_DATA.length;i++){if(MATCH_DATA[i].left===matchSelected.val){correctRight=MATCH_DATA[i].right;break;}}
+      if(val===correctRight){
+        matchSelected.el.classList.remove('selected'); matchSelected.el.classList.add('correct-match');
+        div.classList.add('correct-match'); matchScore++;
+        document.getElementById('match-feedback').textContent='Benar! Pasangan tepat!';
+        document.getElementById('match-feedback').style.color='#5a9e52';
+      } else {
+        matchSelected.el.classList.remove('selected'); matchSelected.el.classList.add('wrong-match');
+        div.classList.add('wrong-match');
+        document.getElementById('match-feedback').textContent='Salah, coba lagi!';
+        document.getElementById('match-feedback').style.color='#c44';
+        var el1=matchSelected.el,el2=div;
+        setTimeout(function(){el1.classList.remove('wrong-match');el2.classList.remove('wrong-match');},800);
+      }
+      matchSelected=null;
+      document.getElementById('match-score').textContent='Terjodohkan: '+matchScore+' / '+MATCH_DATA.length;
+      if(matchScore===MATCH_DATA.length){
+        setTimeout(function(){ document.getElementById('match-feedback').textContent='Selamat! Semua berhasil dijodohkan!'; document.getElementById('match-feedback').style.color='#f0c040'; },300);
+      }
+    } else if(side==='left'){
+      document.querySelectorAll('#match-left .match-item').forEach(function(d){d.classList.remove('selected');});
+      div.classList.add('selected');
+      matchSelected={side:side,val:val,el:div};
+    }
+  }
+}
+
+/* ===================== INIT ===================== */
+initPlayerName();
+initTokoh();
+initTimeline();
+initMatch();
+renderQuestion();
+</script>
+</body>
+</html>
